@@ -384,7 +384,7 @@
             color: #ff8080;
         }
 
-        /* 简易toast提示 */
+        /* ===== 修复后的 Toast 样式 ===== */
         .toast-message {
             position: fixed;
             left: 12px;
@@ -406,17 +406,26 @@
             gap: 10px;
             border: 2px solid #ffebc0;
             white-space: normal;
-            word-break: break-all;
+            word-break: break-word;
             box-sizing: border-box;
             text-align: center;
         }
 
+        /* 新增：确保文本区域不溢出 */
+        .toast-message span {
+            flex: 1;
+            min-width: 0;
+            word-break: break-word;
+            white-space: normal;
+        }
+
         .toast-message i {
+            flex-shrink: 0;
             font-size: 2.2rem;
             color: #ffefd0;
         }
 
-        /* 音乐播放提示 (小, 仅当自动播放失败时显示, 然后很快消失) */
+        /* 音乐播放提示 (可点击) */
         .music-tip {
             position: fixed;
             top: 15px;
@@ -434,7 +443,8 @@
             align-items: center;
             gap: 10px;
             border: 1px solid #ffe0b5;
-            pointer-events: none;
+            cursor: pointer; /* 让用户知道可以点击 */
+            pointer-events: auto;
         }
         .music-tip i {
             color: #f65757;
@@ -524,9 +534,10 @@
                 border-radius: 40px 40px 30px 30px;
             }
             .toast-message {
+                left: 8px;          /* 减小左右边距 */
+                right: 8px;
                 font-size: 1rem;
-                padding: 10px 12px;
-                gap: 8px;
+                padding: 12px 15px;
                 bottom: 70px;
             }
             
@@ -651,7 +662,7 @@
 <audio id="bgMusic" loop preload="auto" playsinline webkit-playsinline x5-playsinline style="display: none;">
     <source src="happy-birthday.mp3" type="audio/mpeg">
     您的浏览器不支持 audio 元素。
-    <!-- 请将 happy-birthday.mp3 放在与 index.html 同级目录 -->
+    <!-- 请确保 happy-birthday.mp3 放在与 index.html 同级目录，且文件名正确 -->
 </audio>
 
 <!-- 主贺卡 -->
@@ -722,7 +733,7 @@
     <i class="fas fa-heart"></i>
 </div>
 
-<!-- 音乐提示小条 (自动播放失败时显示几秒) -->
+<!-- 音乐提示小条 (自动播放失败时显示几秒，点击可尝试播放) -->
 <div id="musicTip" class="music-tip">
     <i class="fas fa-music"></i> 轻触猫咪播放音乐 <i class="fas fa-cat"></i>
 </div>
@@ -732,7 +743,6 @@
         // ---------- 超大彩带特效 (尺寸加大) ----------
         function bigConfetti() {
             if (typeof confetti !== 'function') return;
-            // 多次发射，粒子多，扩散大，尺寸大
             confetti({ particleCount: 300, spread: 120, origin: { y: 0.5, x: 0.5 }, startVelocity: 35 });
             confetti({ particleCount: 250, spread: 150, origin: { y: 0.4, x: 0.2 }, startVelocity: 30, colors: ['#ffb3ba', '#ffdb9f', '#bae1ff'] });
             confetti({ particleCount: 250, spread: 150, origin: { y: 0.4, x: 0.8 }, startVelocity: 30, colors: ['#c5e0b4', '#ffdbb5', '#ffb3ba'] });
@@ -742,7 +752,7 @@
             }, 150);
         }
 
-        // 页面打开时的拉炮特效 (也加大)
+        // 页面打开时的拉炮特效
         function launchOpeningConfetti() {
             if (typeof confetti !== 'function') return;
             confetti({ particleCount: 400, spread: 130, origin: { y: 0.6, x: 0.5 }, startVelocity: 40 });
@@ -773,32 +783,50 @@
 
         const catCards = document.querySelectorAll('.cat-card');
 
-        // ---------- 背景音乐处理 ----------
+        // ---------- 背景音乐处理 (增强版) ----------
         const audio = document.getElementById('bgMusic');
         const musicTip = document.getElementById('musicTip');
-        let musicStarted = false;
+        let musicStarted = false;  // 标记是否已成功开始播放
 
+        // 尝试播放音乐，并处理错误
         function startMusic() {
-            if (!audio) {
-                if (musicTip) musicTip.style.display = 'none';
+            if (!audio) return;
+            // 隐藏提示
+            if (musicTip) musicTip.style.display = 'none';
+
+            // 如果已经在播放，则不再重复触发
+            if (!audio.paused) {
+                musicStarted = true;
                 return;
             }
-            if (musicTip) musicTip.style.display = 'none';
-            if (musicStarted) return;
+
+            // 尝试播放
             audio.play().then(() => {
                 musicStarted = true;
-            }).catch(() => {
-                musicStarted = false;
+                console.log('音乐播放成功');
+            }).catch(err => {
+                console.warn('音乐播放失败，尝试重新加载', err);
+                // 重新加载并再次尝试（仅一次）
+                audio.load();
+                setTimeout(() => {
+                    audio.play().catch(e => {
+                        console.error('重试播放仍然失败', e);
+                        // 如果仍然失败，短暂显示提示条，让用户手动点击
+                        if (musicTip) musicTip.style.display = 'flex';
+                    });
+                }, 300);
             });
         }
 
+        // 猫咪点击事件
         catCards.forEach(card => {
             card.addEventListener('click', function(e) {
+                // 每次点击都尝试播放音乐（如果还没成功或暂停）
                 startMusic();
+
                 const catType = this.dataset.cat;
                 let message = catMessages[catType] || '🐱 喵喵队祝婉莹妈妈生日快乐！ 🐱';
                 showToast(message);
-                // 触发加大彩带
                 bigConfetti();
 
                 // 微震动反馈
@@ -809,39 +837,55 @@
             });
         });
 
-        window.addEventListener('load', () => {
-            launchOpeningConfetti();
-            if (musicTip) {
-                musicTip.style.display = 'flex';
-            }
-        });
+        // 音乐提示条本身也可以点击播放
+        if (musicTip) {
+            musicTip.addEventListener('click', function() {
+                startMusic();
+                // 点击后立即隐藏
+                this.style.display = 'none';
+            });
+        }
 
-        document.body.addEventListener('click', function() {
+        // 全局首次触摸尝试播放 (非一次性，但我们会用标志避免重复提示)
+        function globalFirstTouch() {
             startMusic();
-        }, { once: true });
+            // 不要移除监听，因为每次触摸都可能需要尝试（如果之前失败）
+            // 但为避免频繁 load，startMusic 内部会检查 paused 状态
+        }
+        document.body.addEventListener('click', globalFirstTouch);
+        document.addEventListener('touchstart', globalFirstTouch);
 
-        document.addEventListener('touchstart', function() {
-            startMusic();
-        }, { once: true });
-
+        // 微信/易信桥接
         document.addEventListener('WeixinJSBridgeReady', function() {
             startMusic();
         });
-
         document.addEventListener('YixinJSBridgeReady', function() {
             startMusic();
         });
 
-        // 额外：如果用户从未点击但音乐未开始，我们也不干扰。但通过once已经可以了。
+        // 页面加载完成
+        window.addEventListener('load', () => {
+            launchOpeningConfetti();
+            // 显示音乐提示条，但如果音乐能自动播放则很快消失
+            if (musicTip) musicTip.style.display = 'flex';
+            // 延迟后如果音乐仍未播放，保留提示；如果已播放，隐藏
+            setTimeout(() => {
+                if (audio && !audio.paused) {
+                    if (musicTip) musicTip.style.display = 'none';
+                } else {
+                    if (musicTip) musicTip.style.display = 'flex';
+                }
+            }, 800);
+        });
+
+        // 如果页面已经 loaded（例如缓存），则主动触发彩带
+        if (document.readyState === 'complete') {
+            launchOpeningConfetti();
+        }
 
         // 控制台小彩蛋
         console.log("%c🌸 婉莹，多多·小可·狗蛋和代码都爱你！ 🌸", "color: #ff6699; font-size: 16px; font-weight: bold;");
         console.log("%c🎂 2.24 生日快乐，三只小毛球：多多(温顺)、小可(好奇)、狗蛋(机灵)永远蹭你 🐈", "background: #ffeeaa; color:#3f2b1a; font-size: 14px;");
-
-        // 如果readyState已经是complete，仍然触发开场彩带（保险）
-        if (document.readyState === 'complete') {
-            launchOpeningConfetti();
-        }
     })();
 </script>
 
