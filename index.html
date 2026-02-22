@@ -4,12 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
     <title>🐱 婉莹生日快乐 🎂</title>
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <!-- 柔和字体 -->
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
-    <!-- canvas-confetti 彩带特效库 -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Pacifico&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet"></noscript>
+    <link rel="preload" as="image" href="duoduo.png">
+    <link rel="preload" as="image" href="xiaoke.png">
+    <link rel="preload" as="image" href="dandan.png">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1" defer></script>
     <style>
         * {
             margin: 0;
@@ -381,24 +387,28 @@
         /* 简易toast提示 */
         .toast-message {
             position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
+            left: 12px;
+            right: 12px;
+            bottom: 80px;
+            margin: 0 auto;
             background: #ff8f7a;
             color: #2b1b0f;
             font-weight: 700;
-            font-size: 1.5rem;
-            padding: 18px 35px;
-            border-radius: 60px;
+            font-size: 1.4rem;
+            padding: 16px 20px;
+            border-radius: 30px;
             box-shadow: 0 12px 0 #a54832, 0 15px 25px #b05e4a;
             z-index: 999;
             display: none;
             align-items: center;
-            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
             border: 2px solid #ffebc0;
-            white-space: nowrap;
-            max-width: 90vw;
-            text-overflow: ellipsis;
+            white-space: normal;
+            word-break: break-all;
+            box-sizing: border-box;
+            text-align: center;
         }
 
         .toast-message i {
@@ -512,6 +522,12 @@
             .birthday-card { 
                 padding: 25px 12px; 
                 border-radius: 40px 40px 30px 30px;
+            }
+            .toast-message {
+                font-size: 1rem;
+                padding: 10px 12px;
+                gap: 8px;
+                bottom: 70px;
             }
             
             .header {
@@ -631,10 +647,11 @@
     <i class="fas fa-paw float-icon" style="bottom: 40%; left: 20%; animation-duration: 24s;"></i>
 </div>
 
-<!-- 背景音乐 - 生日快乐纯钢琴版 (预先加载，静默尝试自动播放) -->
-<audio id="bgMusic" loop preload="auto" style="display: none;">
-    <source src="https://www.orangefreesounds.com/wp-content/uploads/2018/11/Happy-birthday-piano-music.mp3" type="audio/mpeg">
+<!-- 背景音乐 - 生日快乐纯钢琴版（本地文件） -->
+<audio id="bgMusic" loop preload="auto" playsinline webkit-playsinline x5-playsinline style="display: none;">
+    <source src="happy-birthday.mp3" type="audio/mpeg">
     您的浏览器不支持 audio 元素。
+    <!-- 请将 happy-birthday.mp3 放在与 index.html 同级目录 -->
 </audio>
 
 <!-- 主贺卡 -->
@@ -654,7 +671,7 @@
         <!-- 多多 (温顺) -->
         <div class="cat-card" data-cat="duoduo">
             <div class="cat-avatar">
-                <img src="duoduo.png" alt="多多">
+                <img src="duoduo.png" alt="多多" width="140" height="140" loading="eager" decoding="async" fetchpriority="high">
             </div>
             <div class="cat-name">多多</div>
             <div class="cat-desc"><i class="fas fa-paw"></i> 温顺 <i class="fas fa-paw"></i></div>
@@ -662,7 +679,7 @@
         <!-- 小可 (好奇) -->
         <div class="cat-card" data-cat="keke">
             <div class="cat-avatar">
-                <img src="xiaoke.png" alt="小可">
+                <img src="xiaoke.png" alt="小可" width="140" height="140" loading="eager" decoding="async" fetchpriority="high">
             </div>
             <div class="cat-name">小可</div>
             <div class="cat-desc"><i class="fas fa-paw"></i> 好奇 <i class="fas fa-paw"></i></div>
@@ -670,7 +687,7 @@
         <!-- 狗蛋 (机灵) -->
         <div class="cat-card" data-cat="goudan">
             <div class="cat-avatar">
-                <img src="dandan.png" alt="狗蛋">
+                <img src="dandan.png" alt="狗蛋" width="140" height="140" loading="eager" decoding="async" fetchpriority="high">
             </div>
             <div class="cat-name">狗蛋</div>
             <div class="cat-desc"><i class="fas fa-paw"></i> 机灵 <i class="fas fa-paw"></i></div>
@@ -755,8 +772,29 @@
         };
 
         const catCards = document.querySelectorAll('.cat-card');
+
+        // ---------- 背景音乐处理 ----------
+        const audio = document.getElementById('bgMusic');
+        const musicTip = document.getElementById('musicTip');
+        let musicStarted = false;
+
+        function startMusic() {
+            if (!audio) {
+                if (musicTip) musicTip.style.display = 'none';
+                return;
+            }
+            if (musicTip) musicTip.style.display = 'none';
+            if (musicStarted) return;
+            audio.play().then(() => {
+                musicStarted = true;
+            }).catch(() => {
+                musicStarted = false;
+            });
+        }
+
         catCards.forEach(card => {
             card.addEventListener('click', function(e) {
+                startMusic();
                 const catType = this.dataset.cat;
                 let message = catMessages[catType] || '🐱 喵喵队祝婉莹妈妈生日快乐！ 🐱';
                 showToast(message);
@@ -771,43 +809,28 @@
             });
         });
 
-        // ---------- 背景音乐处理 ----------
-        const audio = document.getElementById('bgMusic');
-        const musicTip = document.getElementById('musicTip');
-        let musicStarted = false;  // 标记是否已开始播放
-
-        function playMusic() {
-            if (musicStarted) return;
-            audio.play().then(() => {
-                musicStarted = true;
-                musicTip.style.display = 'none'; // 隐藏提示
-                console.log('音乐播放成功');
-            }).catch(err => {
-                // 自动播放失败，显示小提示，等待用户首次点击
-                musicTip.style.display = 'flex';
-                // 稍后自动隐藏提示 (10秒后)
-                setTimeout(() => {
-                    musicTip.style.display = 'none';
-                }, 8000);
-            });
-        }
-
-        // 页面加载后尝试自动播放
         window.addEventListener('load', () => {
-            playMusic();
-            launchOpeningConfetti(); // 开场彩带
+            launchOpeningConfetti();
+            if (musicTip) {
+                musicTip.style.display = 'flex';
+            }
         });
 
-        // 如果自动播放失败，监听任何用户点击来启动音乐（保证音乐一定会响）
-        document.body.addEventListener('click', function initMusicOnFirstClick() {
-            if (!musicStarted) {
-                audio.play().then(() => {
-                    musicStarted = true;
-                    musicTip.style.display = 'none';
-                }).catch(e => console.warn('还是无法播放:', e));
-            }
-            // 只触发一次，但移除监听也可以（不重复移除也没关系）
-        }, { once: true }); // 使用once确保只触发一次
+        document.body.addEventListener('click', function() {
+            startMusic();
+        }, { once: true });
+
+        document.addEventListener('touchstart', function() {
+            startMusic();
+        }, { once: true });
+
+        document.addEventListener('WeixinJSBridgeReady', function() {
+            startMusic();
+        });
+
+        document.addEventListener('YixinJSBridgeReady', function() {
+            startMusic();
+        });
 
         // 额外：如果用户从未点击但音乐未开始，我们也不干扰。但通过once已经可以了。
 
